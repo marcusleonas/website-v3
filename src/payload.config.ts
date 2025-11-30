@@ -8,6 +8,10 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Productions } from './collections/Productions'
+
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -19,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Productions],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -32,6 +36,23 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // storage-adapter-placeholder
+    seoPlugin({
+      collections: ['productions'],
+      uploadsCollection: 'media',
+      generateTitle: ({ doc }) => `${doc.title} | Marcus Leonas Harvey LD`,
+      generateDescription: ({ doc }) => doc.excerpt,
+    }),
   ],
+  email: nodemailerAdapter({
+    defaultFromAddress: 'website@marcusleonasharvey.com',
+    defaultFromName: 'Payload',
+    transportOptions: {
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    },
+  }),
 })
